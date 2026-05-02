@@ -1,0 +1,38 @@
+name: AlphaGuard Daily Trading Bot
+
+on:
+  schedule:
+    # Runs at 14:00 UTC (9:00 AM EST) every weekday
+    - cron: '0 14 * * 1-5'
+  workflow_dispatch: # Allows manual trigger
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run AlphaGuard Bot
+        env:
+          API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
+        run: python main.py
+
+      - name: Commit Logs
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add .
+          git commit -m "chore: daily bot run and log update" || echo "No changes to commit"
+          git push
